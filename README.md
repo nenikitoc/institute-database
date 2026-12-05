@@ -4,7 +4,8 @@
 * [practice-3 SQL DDL (19.09.2026)](#practice-3-SQL-DDL)
 * [practice-4 SELECT (03.10.2026)](#practice-4-SELECT)
 * [practice-5 SELECT (07.11.2026)](#practice-5-SELECT)
-* [practice-6  (21.11.2026)](#practice-6-Процедуры,-функции,-тригеры)
+* [practice-6 Процедуры, функции и тригеры  (21.11.2026)](#practice-6-Процедуры,-функции-и-тригеры)
+* [practice-7 Курсоры  (21.11.2026)](#practice-7-Курсоры)
 
 # practice-1 er-модель и основные понятия
 05.09.2026  
@@ -183,7 +184,7 @@ FROM table_1 <короткое название>, table_2 t_2
 	* N*N : использование с JOIN
 * Коррелированный подзапрос : ссылается на внешний запрос или атрибут
 
-# practice-6 Процедуры, функции, тригеры
+# practice-6 Процедуры, функции и тригеры
 21.11.2026
 
 * Batch (пакет) : набор команд, которые исполняются вместе, имеют свою область видимости для переменных
@@ -305,4 +306,67 @@ END;
 GO
 
 ```
-SQL DML(Data Manipulation Language) DCL(Data Controll Language) TCL(Transactions Controll Language)
+# practice-7 Курсоры
+28.11.2026
+
+Синтаксис курсора
+```sql
+DECLARE @UserId INT, @UserName NVARCHAR(100);
+
+-- 1. Объявляем курсор (LOCAL FAST_FORWARD — самый быстрый вариант для чтения)
+DECLARE user_cursor CURSOR LOCAL FAST_FORWARD FOR
+SELECT Id, Name FROM Users WHERE IsActive = 1;
+
+-- 2. Открываем курсор
+OPEN user_cursor;
+
+-- 3. Считываем первую строку
+FETCH NEXT FROM user_cursor INTO @UserId, @UserName;
+
+-- Цикл обработки, пока строки не закончатся
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    -- Здесь выполняется нужная логика для каждой строки
+    PRINT N'Обработка пользователя: ' + @UserName;
+
+    -- Считываем следующую строку
+    FETCH NEXT FROM user_cursor INTO @UserId, @UserName;
+END
+
+-- 4. Закрываем и 5. освобождаем память
+CLOSE user_cursor;
+DEALLOCATE user_cursor;
+```
+
+Типы курсоров
+```sql
+DECLARE имя_курсора CURSOR 
+    [ LOCAL | GLOBAL ] 
+    [ FORWARD_ONLY | SCROLL ] 
+    [ STATIC | KEYSET | DYNAMIC | FAST_FORWARD ] 
+    [ READ_ONLY | SCROLL_LOCKS | OPTIMISTIC ] 
+FOR 
+    SELECT ...
+```
+
+Графовые таблицы  
+Вершины - сущности, ребра - внешние ключи
+```sql
+-- Создание
+CREATE TABLE node_name (
+    ...
+) AS NODE;
+
+CREATE TABLE edge_name (
+    ...
+) AS EDGE;
+
+-- Заполнение
+INSERT INTO LivesIn ($from_id, $to_id)
+VALUES (
+    (SELECT $node_id FROM Person WHERE Name = N'Анна'),
+    (SELECT $node_id FROM City WHERE Title = N'Москва')
+);
+```
+
+Курсор : структура позволяющая обрабатывать SELECT-запрос построчно
