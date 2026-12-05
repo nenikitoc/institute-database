@@ -1,18 +1,9 @@
-DROP TABLE IF EXISTS lawyers_cases;
-DROP TABLE IF EXISTS lawyers_specializations;
-DROP TABLE IF EXISTS cases;
-
-DROP TABLE IF EXISTS customers;
-DROP TABLE IF EXISTS lawyers;
-DROP TABLE IF EXISTS specializations;
-
-
 CREATE TABLE customers (
     id INT IDENTITY(1, 1) PRIMARY KEY,
     first_name NVARCHAR(256) NOT NULL,
     last_name NVARCHAR(256) NOT NULL,
-    gender NVARCHAR(32) NOT NULL CHECK(gender in ('Мужчина', 'Женщина')),
-    address VARCHAR(256),
+    gender NVARCHAR(32) NOT NULL CHECK (gender IN (N'Мужчина', N'Женщина')),
+    address NVARCHAR(256),
     passport_data NVARCHAR(32) NOT NULL UNIQUE,
     phone_number NVARCHAR(32) NOT NULL UNIQUE,
     email NVARCHAR(256) UNIQUE
@@ -24,7 +15,7 @@ CREATE TABLE lawyers (
     last_name NVARCHAR(256) NOT NULL,
     address NVARCHAR(256),
     phone_number NVARCHAR(32) NOT NULL UNIQUE,
-    work_experience INT NOT NULL DEFAULT 0 CHECK(work_experience >= 0)
+    work_experience INT NOT NULL DEFAULT 0 CHECK (work_experience >= 0)
 );
 
 CREATE TABLE specializations (
@@ -41,18 +32,18 @@ CREATE TABLE cases (
     imposed_sentence NVARCHAR(256),
     type_of_sentence NVARCHAR(256),
     amount_of_penalty DECIMAL(10, 2),
-    status NVARCHAR(32) NOT NULL DEFAULT 'Начинается' CHECK(status in ('Начинается', 'Идёт', 'Завершено')),
     result NVARCHAR(256),
     customer_id INT NOT NULL,
-    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE NO ACTION
+    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE NO ACTION,
+    CHECK (finish_date IS NULL OR finish_date >= start_date)
 );
 
 CREATE TABLE lawyers_specializations (
     lawyer_id INT,
-    specializations_id INT,
-    PRIMARY KEY (lawyer_id, specializations_id),
+    specialization_id INT,
+    PRIMARY KEY (lawyer_id, specialization_id),
     FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE,
-    FOREIGN KEY (specializations_id) REFERENCES specializations(id) ON DELETE CASCADE
+    FOREIGN KEY (specialization_id) REFERENCES specializations(id) ON DELETE CASCADE
 );
 
 CREATE TABLE lawyers_cases (
@@ -60,5 +51,5 @@ CREATE TABLE lawyers_cases (
     case_id INT,
     PRIMARY KEY (lawyer_id, case_id),
     FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE,
-    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE NO ACTION
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
 );
